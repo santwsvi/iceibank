@@ -1,0 +1,13 @@
+{
+  "capturadoEm": "2026-11-24T16:30:05.0523606-03:00",
+  "lideresDuranteQueda": [
+    {
+      "idAgencia": 0,
+      "liderAtual": 1
+    },
+    {
+      "idAgencia": 1,
+      "liderAtual": 1
+    }
+  ]
+}

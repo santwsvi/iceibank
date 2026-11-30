@@ -11,7 +11,7 @@ Timeout da comunicação Bully configurável pelas variáveis `BULLY_HEARTBEAT_M
 - O backend permaneceu em Java/Spring Boot. As agências trocam eleição e anúncio pelos endpoints `/bully/eleicao` e `/bully/coordenador`; `/bully/lider` é consultável sem JWT para a comunicação entre processos e pelo painel móvel.
 - O heartbeat é agendado pelo Spring. Ao falhar o contato com a liderança, a agência registra o evento e inicia nova eleição. `historico-lideranca.ps1` reconstitui os eventos dos arquivos JSONL no Windows.
 - A sincronização compara o vetor conhecido com o vetor atual da agência. Um vetor diferente retorna HTTP 409 com conta e vetor atuais. A granularidade é por agência, então outras contas podem provocar conflito.
-- O app usa SQLite (`sqflite`) para cache e fila, `connectivity_plus` para perceber reconexão e apresenta resultado provisório para depósitos/saques offline. O 409 mantém a operação marcada para revisão e atualiza o saldo mostrado com o valor real. Transferências são online nesta versão.
+- O app usa `shared_preferences` para persistir o cache da conta e a fila local (no Flutter Web, via armazenamento local do navegador) e `connectivity_plus` para perceber reconexão. Depósitos e saques offline aparecem como saldo provisório; o 409 mantém a operação marcada para revisão e atualiza o saldo com o valor real. Transferências continuam online nesta versão.
 - Flutter consulta a liderança a cada quatro segundos e tenta as três agências. No Android Emulator, a base HTTP usa `10.0.2.2`; em dispositivo físico, deve ser configurada para o IP acessível do computador.
 
 ### Respostas conceituais e evidências
@@ -24,9 +24,9 @@ O app reaproveita endpoints REST e JWT do frontend web. O polling de quatro segu
 
 O conflito compara vetor inteiro porque mudanças causais podem ocorrer sem alteração do saldo observado; um saldo pode até voltar ao valor anterior após duas operações. A comparação por agência é deliberadamente ampla. Para maior precisão, seria necessário vetor/versão por conta ou registro de eventos associados à conta. Após HTTP 409, o app mostra o saldo real e deixa a operação em revisão, sem reaplicá-la automaticamente para evitar duplicidade/decisão financeira silenciosa.
 
-UI otimista pode mostrar fundos que o servidor não aceitou, então o app marca saldo como provisório e destaca as operações pendentes. A escolha por SQLite permite persistir cache e fila entre reinicializações; Hive seria alternativa simples, mas não relacional.
+UI otimista pode mostrar fundos que o servidor não aceitou, então o app marca o saldo como provisório e destaca as operações pendentes. `shared_preferences` atende o cache simples e a fila pequena deste protótipo; SQLite/Drift seria uma alternativa melhor para consultas locais, ordenação e maior volume de operações.
 
-**Limitação de validação desta sessão:** Flutter SDK não está disponível no PATH; não foi possível gerar a plataforma Android pelo Flutter CLI, executar no emulador ou capturar os oito prints reais. Esses arquivos devem ser capturados no ambiente com Flutter/emulador e guardados em `evidencias/sprint3/`.
+**Validação executada em 23/11/2026:** as três agências convergiram para a líder 2; ao parar a agência 2, as agências 0 e 1 convergiram para a líder 1 e, ao reiniciar a 2, a liderança voltou para 2. O projeto Flutter Web compilou; o fluxo foi exercitado no navegador com login, saldo, operação offline, sincronização automática e conflito 409 visível. Os registros das chamadas estão em `evidencias/sprint3/resultado-validacao.json` e `resultado-failover.json`; as capturas ficam na mesma pasta. A execução Android em emulador não foi feita nesta validação.
 
 > Linguagem escolhida: **Java (Spring Boot)**, mantida do Sprint 1 ao Sprint 4.
 

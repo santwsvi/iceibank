@@ -1,0 +1,44 @@
+{
+  "executadoEm": "2026-11-23T22:01:46.2564189-03:00",
+  "autenticacao": true,
+  "lideres": [
+    {
+      "idAgencia": 0,
+      "liderAtual": 2
+    },
+    {
+      "idAgencia": 1,
+      "liderAtual": 2
+    },
+    {
+      "idAgencia": 2,
+      "liderAtual": 2
+    }
+  ],
+  "transferencia": {
+    "mensagem": "Transferência publicada; o crédito será processado de forma assíncrona. ID: 65aea225-d4f9-4046-854e-aa7f1da534d2"
+  },
+  "saldoDestinoAposProcessamento": 142.0,
+  "statusConflitoEsperado": 409,
+  "vetorConhecido": [
+    23,
+    19,
+    14
+  ],
+  "vetorAtual": [
+    24,
+    19,
+    14
+  ],
+  "sincronizacaoAceita": {
+    "saldo": 79.0,
+    "vetorAtual": [
+      25,
+      19,
+      14
+    ],
+    "id": 600,
+    "nomeAluno": "Sprint 3 - 00"
+  },
+  "historicoEventos": 14
+}
